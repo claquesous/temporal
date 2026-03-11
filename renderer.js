@@ -272,8 +272,9 @@ function fmtReal(ms) {
 
 function fmtMinutes(ms) {
   const mins = ms / 60000;
-  const m = Math.floor(mins);
-  const s = Math.round((mins - m) * 60);
+  let m = Math.floor(mins);
+  let s = Math.round((mins - m) * 60);
+  if (s === 60) { m += 1; s = 0; }
   return s > 0 ? `${m}m ${pad(s)}s` : `${m}m`;
 }
 
