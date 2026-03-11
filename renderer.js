@@ -359,10 +359,12 @@ document.getElementById('btn-save').addEventListener('click', () => {
 document.getElementById('btn-detect').addEventListener('click', () => {
   const status = document.getElementById('status');
   status.textContent = 'Detecting…';
-  navigator.geolocation.getCurrentPosition(
-    pos => {
-      lat = pos.coords.latitude;
-      lon = pos.coords.longitude;
+  fetch('http://ip-api.com/json/?fields=lat,lon,status,message')
+    .then(r => r.json())
+    .then(({lat,lon,status,message}) => {
+      if (status !== 'success') throw new Error(message || 'No location returned');
+      lat = lat;
+      lon = lon;
       latIn.value = lat.toFixed(5);
       lonIn.value = lon.toFixed(5);
       localStorage.setItem(LAT_KEY, lat);
@@ -370,9 +372,8 @@ document.getElementById('btn-detect').addEventListener('click', () => {
       sunCache = {}; sunData = null; lastDateStr = '';
       status.textContent = `Location: ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
       tick();
-    },
-    err => {
+    })
+    .catch(err => {
       status.textContent = `Geolocation failed: ${err.message}`;
-    }
-  );
+    });
 });
